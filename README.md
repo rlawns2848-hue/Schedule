@@ -10,53 +10,42 @@
 
 ## 한눈에 보기
 
-| 구분        | 내용                                                                    |
-| ----------- | ----------------------------------------------------------------------- |
-| 팀·기간     | 4인 · 2026.09.08 ~ 09.17 (10일)                                          |
-| **내 담당** | **관리자 일정 관리 화면 전체 — Controller 부터 CSS 까지**                 |
-| 기술        | Java 17 · Spring Boot · MyBatis · MariaDB · Thymeleaf · FullCalendar      |
-| 원본 저장소 | [`ung-Jin/Schedule`](https://github.com/ung-Jin/Schedule) 의 fork         |
+| 구분        | 내용                                                                     |
+| ----------- | ------------------------------------------------------------------------ |
+| 팀·기간     | 4인 · 2026.09.08 ~ 09.17 (10일)                                           |
+| **내 담당** | **관리자 일정 관리 화면 전체 · 달력 표시 · 중복 배정 검증**                |
+| 기술        | Java 17 · Spring Boot · MyBatis · MariaDB · Thymeleaf · FullCalendar       |
+| 원본 저장소 | [`ung-Jin/Schedule`](https://github.com/ung-Jin/Schedule) 의 fork          |
 | 작업일지    | [Notion](https://scratched-ceramic-15c.notion.site/AS-3d590bcc7b07806ea692f1d4b17e1024) |
 
 화면 하나를 받아 **화면 → JS → Controller → Service → Mapper → DB** 한 세로줄을 끝까지 맡았습니다.
 
 ## 내가 담당한 부분
 
-| 기능              | 하는 일                                                                        | 파일                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| **일정 캘린더**   | 기준 날짜가 다른 접수와 배정을 한 달력에 올리고, 상태를 네 가지 색으로 구분합니다 | [`admin_schedule.js`](src/main/resources/static/js/pages/schedule/admin_schedule.js)                          |
-| **기사 배정**     | 접수·기사·날짜·시간을 받아 일정을 만들고, 그 접수를 배정완료로 바꿉니다           | [`ScheduleService`](src/main/java/com/green/Schedule/schedule/service/ScheduleService.java)                   |
-| **중복 배정 검증** | 같은 기사의 시간대가 겹치면 저장 전에 막고, 충돌한 기사명과 시간을 함께 알립니다  | [`admin_schedule.js#L214`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L214)                |
-| **조회 쿼리**     | 스케줄·기사·접수를 한 번에 가져오고, 이 조회 전용 resultMap 으로 받습니다         | [`schedule-mapper.xml`](src/main/resources/mapper/schedule-mapper.xml)                                       |
-| **화면 틀·스타일** | 달력과 배정 폼의 배치를 잡고, 상태 색 범례까지 직접 짰습니다                      | [`admin_schedule.css`](src/main/resources/static/css/pages/schedule/admin_schedule.css)                      |
-
-<details><summary>팀원 담당</summary>
-
-| 기능        | 범위                                        |
-| ----------- | ------------------------------------------- |
-| A/S 접수    | 고객이 증상과 희망일을 넣어 접수하는 화면    |
-| 기사 보고   | 배정받은 기사가 처리 결과를 올리는 화면      |
-| 만족도 조사 | 처리가 끝난 뒤 고객이 평가하는 화면          |
-| 회원·로그인 | 가입, 로그인, 역할에 따른 화면 분기          |
-
-</details>
+| 기능 | 하는 일 | 파일 |
+| --- | --- | --- |
+| **일정&nbsp;캘린더** | 접수와 배정을 한 달력에 색으로 구분해 올립니다 | [`admin_schedule.js`](src/main/resources/static/js/pages/schedule/admin_schedule.js) |
+| **기사&nbsp;배정** | 접수·기사·날짜·시간을 받아 배정완료로 처리합니다 | [`ScheduleService.java`](src/main/java/com/green/Schedule/schedule/service/ScheduleService.java) |
+| **중복&nbsp;배정&nbsp;검증** | 같은 기사의 시간대가 겹치면 저장 전에 막습니다 | [`admin_schedule.js`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L214) |
+| **조회&nbsp;쿼리** | 스케줄·기사·접수를 한 번에 가져옵니다 | [`schedule-mapper.xml`](src/main/resources/mapper/schedule-mapper.xml) |
+| **화면&nbsp;틀·스타일** | 달력과 배정 폼의 배치, 상태 색 범례를 짰습니다 | [`admin_schedule.css`](src/main/resources/static/css/pages/schedule/admin_schedule.css) |
 
 ## 프로젝트 화면
 
-![관리자 일정 관리](docs/admin-schedule.png)
+<picture><img src="docs/admin-schedule.png" alt="관리자 일정 관리" width="900"></picture>
 
 접수(희망일)와 배정(확정일)이 한 달력에 올라가고, 상태를 색으로 구분합니다. 하루에 일정이 몰리면 **`+N` 으로 접어** 칸이 넘치지 않게 했습니다.
 
 ## 핵심 코드
 
-| 주제                   | 판단                                                                                                                             | 코드                                                                                             |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 두 기준 날짜를 한 달력에 | 접수는 `wishDate`(희망일), 배정은 `fixDate`(확정일)로 **기준이 다릅니다.** 이미 배정된 접수는 빼서 같은 건이 두 번 나오지 않게 했습니다 | [`admin_schedule.js#L22`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L22)      |
-| 하루에 몰릴 때          | FullCalendar 기본 `+more` 를 끄고 **직접 접었습니다.** 기본 동작은 날짜를 옮겨 버려서 기사 대시보드와 흐름이 달라집니다               | [`admin_schedule.js#L101`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L101)    |
-| 시간 겹침 판별          | 구간 겹침을 **한 줄로** 적었습니다. 네 경우로 나눠 쓰면 경계에서 틀리기 쉽습니다                                                     | [`admin_schedule.js#L225`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L225)    |
-| 기사 필터              | 서버를 다시 부르지 않고 **받아 둔 목록을 그 자리에서 다시 걸렀습니다.** 기사 5명에 10일짜리 과제라 서버 왕복이 더 손해였습니다          | [`admin_schedule.js#L22`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L22)      |
-| 배정과 상태 변경        | 일정 저장과 접수 상태 `ASSIGNED` 변경을 **한 요청에서 이어서** 처리했습니다. 둘을 떼어 두면 배정이 끝난 접수가 달력에 계속 남습니다    | [`ScheduleService#L41`](src/main/java/com/green/Schedule/schedule/service/ScheduleService.java#L41) |
-| 조회 전용 resultMap     | 공용 resultMap 을 돌려쓰지 않고 **이 조회에서 실제로 SELECT 되는 열만** 매핑했습니다 (아래 문제 해결)                                 | [`schedule-mapper.xml#L17`](src/main/resources/mapper/schedule-mapper.xml#L17)                    |
+| 주제 | 판단 | 코드 |
+| --- | --- | --- |
+| **두&nbsp;기준&nbsp;날짜** | 접수는 `wishDate`(희망일), 배정은 `fixDate`(확정일)로 **기준이 다릅니다.** 이미 배정된 접수는 빼서 같은 건이 두 번 나오지 않게 했습니다 | [`admin_schedule.js:22`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L22) |
+| **하루에&nbsp;몰릴&nbsp;때** | FullCalendar 기본 `+more` 를 끄고 **직접 접었습니다.** 기본 동작은 날짜를 옮겨 버려서 기사 대시보드와 흐름이 달라집니다 | [`admin_schedule.js:101`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L101) |
+| **시간&nbsp;겹침&nbsp;판별** | 구간 겹침을 **한 줄로** 적었습니다. 네 경우로 나눠 쓰면 경계에서 틀리기 쉽습니다 | [`admin_schedule.js:225`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L225) |
+| **기사&nbsp;필터** | 서버를 다시 부르지 않고 **받아 둔 목록을 그 자리에서 다시 걸렀습니다.** 기사 5명에 10일짜리 과제라 서버 왕복이 더 손해였습니다 | [`admin_schedule.js:22`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L22) |
+| **배정과&nbsp;상태&nbsp;변경** | 일정 저장과 접수 상태 `ASSIGNED` 변경을 **한 요청에서 이어서** 처리했습니다. 둘을 떼어 두면 배정이 끝난 접수가 달력에 계속 남습니다 | [`ScheduleService.java:41`](src/main/java/com/green/Schedule/schedule/service/ScheduleService.java#L41) |
+| **조회&nbsp;전용&nbsp;resultMap** | 공용 resultMap 을 돌려쓰지 않고 **이 조회에서 실제로 SELECT 되는 열만** 매핑했습니다 (아래 문제 해결) | [`schedule-mapper.xml:17`](src/main/resources/mapper/schedule-mapper.xml#L17) |
 
 ```js
 // 두 구간이 겹치는가 — 시작이 상대 끝보다 앞이고, 상대 시작이 내 끝보다 앞이면 겹친다
@@ -81,9 +70,9 @@ LEFT JOIN REQUEST  R ON ...
 쿼리가 돌려주는 `STATUS` 열은 하나인데 `engineer` 와 `request` resultMap **모두** `STATUS` 를 매핑하고 있었습니다. `association` 으로 그대로 재사용하니 그 하나뿐인 열이 세 변수에 전부 들어갔습니다.
 
 열에 별칭을 더 붙이는 대신 **이 조회 전용 resultMap 을 따로** 만들었습니다. 실제로 SELECT 되는 열만 매핑하니 `STATUS` 가 애초에 들어갈 자리가 없습니다.
-→ [`schedule-mapper.xml#L17`](src/main/resources/mapper/schedule-mapper.xml#L17)
+→ [`schedule-mapper.xml:17`](src/main/resources/mapper/schedule-mapper.xml#L17)
 
-**배운 것** — resultMap 을 돌려쓰면 코드는 짧아지지만, 열 이름이 겹치면 **예외도 안 나고 값만 틀립니다.** 그래서 SQL 만 한참 들여다봤습니다. 조회마다 필요한 열이 다르면 조회 전용 resultMap 을 따로 두는 쪽이 안전합니다.
+**배운 점** — resultMap 을 돌려쓰면 코드는 짧아지지만, 열 이름이 겹치면 **예외도 안 나고 값만 틀립니다.** 그래서 SQL 만 한참 들여다봤습니다. 조회마다 필요한 열이 다르면 조회 전용 resultMap 을 따로 두는 쪽이 안전합니다.
 
 ## 보완할 점
 
@@ -97,5 +86,6 @@ LEFT JOIN REQUEST  R ON ...
 1. **짧아지는 코드가 늘 좋은 건 아닙니다.** resultMap 을 돌려쓰면 줄은 줄지만, 열 이름이 겹치면 예외 없이 값만 틀립니다.
 2. **기준이 다른 데이터를 한 화면에 올릴 때는 기준부터 정합니다.** 접수는 희망일, 배정은 확정일이라는 걸 먼저 못 박고 나서야 달력이 정리됐습니다.
 3. **화면 검증은 서버 검증이 아닙니다.** 이 과제에서는 화면에서만 막았는데, 다음 과제부터는 같은 규칙을 서버에서도 확인했습니다.
+
 
 
