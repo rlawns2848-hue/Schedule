@@ -38,14 +38,17 @@
 
 ## 핵심 코드
 
-| 주제 | 판단 | 코드 |
-| --- | --- | --- |
-| **두&nbsp;기준&nbsp;날짜** | 접수는 `wishDate`(희망일), 배정은 `fixDate`(확정일)로 **기준이 다릅니다.** 이미 배정된 접수는 빼서 같은 건이 두 번 나오지 않게 했습니다 | [`admin_schedule.js:22`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L22) |
-| **하루에&nbsp;몰릴&nbsp;때** | FullCalendar 기본 `+more` 를 끄고 **직접 접었습니다.** 기본 동작은 날짜를 옮겨 버려서 기사 대시보드와 흐름이 달라집니다 | [`admin_schedule.js:101`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L101) |
-| **시간&nbsp;겹침&nbsp;판별** | 구간 겹침을 **한 줄로** 적었습니다. 네 경우로 나눠 쓰면 경계에서 틀리기 쉽습니다 | [`admin_schedule.js:225`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L225) |
-| **기사&nbsp;필터** | 서버를 다시 부르지 않고 **받아 둔 목록을 그 자리에서 다시 걸렀습니다.** 기사 5명에 10일짜리 과제라 서버 왕복이 더 손해였습니다 | [`admin_schedule.js:22`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L22) |
-| **배정과&nbsp;상태&nbsp;변경** | 일정 저장과 접수 상태 `ASSIGNED` 변경을 **한 요청에서 이어서** 처리했습니다. 둘을 떼어 두면 배정이 끝난 접수가 달력에 계속 남습니다 | [`ScheduleService.java:41`](src/main/java/com/green/Schedule/schedule/service/ScheduleService.java#L41) |
-| **조회&nbsp;전용&nbsp;resultMap** | 공용 resultMap 을 돌려쓰지 않고 **이 조회에서 실제로 SELECT 되는 열만** 매핑했습니다 (아래 문제 해결) | [`schedule-mapper.xml:17`](src/main/resources/mapper/schedule-mapper.xml#L17) |
+<table>
+<thead><tr><th width="175">주제</th><th>판단</th><th width="150">코드</th></tr></thead>
+<tbody>
+<tr><td nowrap><b>두 기준 날짜</b></td><td>접수는 <code>wishDate</code>(희망일), 배정은 <code>fixDate</code>(확정일)로 <b>기준이 다릅니다.</b> 이미 배정된 접수는 빼서 같은 건이 두 번 나오지 않게 했습니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L22"><code>admin_schedule.js:22</code></a></td></tr>
+<tr><td nowrap><b>하루에 몰릴 때</b></td><td>FullCalendar 기본 <code>+more</code> 를 끄고 <b>직접 접었습니다.</b> 기본 동작은 날짜를 옮겨 버려서 기사 대시보드와 흐름이 달라집니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L101"><code>admin_schedule.js:101</code></a></td></tr>
+<tr><td nowrap><b>시간 겹침 판별</b></td><td>구간 겹침을 <b>한 줄로</b> 적었습니다. 네 경우로 나눠 쓰면 경계에서 틀리기 쉽습니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L225"><code>admin_schedule.js:225</code></a></td></tr>
+<tr><td nowrap><b>기사 필터</b></td><td>서버를 다시 부르지 않고 <b>받아 둔 목록을 그 자리에서 다시 걸렀습니다.</b> 기사 5명에 10일짜리 과제라 서버 왕복이 더 손해였습니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L22"><code>admin_schedule.js:22</code></a></td></tr>
+<tr><td nowrap><b>배정과 상태 변경</b></td><td>일정 저장과 접수 상태 <code>ASSIGNED</code> 변경을 <b>한 요청에서 이어서</b> 처리했습니다. 둘을 떼어 두면 배정이 끝난 접수가 달력에 계속 남습니다</td><td nowrap><a href="src/main/java/com/green/Schedule/schedule/service/ScheduleService.java#L41"><code>ScheduleService.java:41</code></a></td></tr>
+<tr><td nowrap><b>조회 전용 resultMap</b></td><td>공용 resultMap 을 돌려쓰지 않고 <b>이 조회에서 실제로 SELECT 되는 열만</b> 매핑했습니다 (아래 문제 해결)</td><td nowrap><a href="src/main/resources/mapper/schedule-mapper.xml#L17"><code>schedule-mapper.xml:17</code></a></td></tr>
+</tbody>
+</table>
 
 ```js
 // 두 구간이 겹치는가 — 시작이 상대 끝보다 앞이고, 상대 시작이 내 끝보다 앞이면 겹친다
@@ -86,6 +89,5 @@ LEFT JOIN REQUEST  R ON ...
 1. **짧아지는 코드가 늘 좋은 건 아닙니다.** resultMap 을 돌려쓰면 줄은 줄지만, 열 이름이 겹치면 예외 없이 값만 틀립니다.
 2. **기준이 다른 데이터를 한 화면에 올릴 때는 기준부터 정합니다.** 접수는 희망일, 배정은 확정일이라는 걸 먼저 못 박고 나서야 달력이 정리됐습니다.
 3. **화면 검증은 서버 검증이 아닙니다.** 이 과제에서는 화면에서만 막았는데, 다음 과제부터는 같은 규칙을 서버에서도 확인했습니다.
-
 
 
