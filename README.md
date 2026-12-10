@@ -15,7 +15,6 @@
 | 팀·기간     | 4인 · 2026.09.08 ~ 09.17 (10일)                                           |
 | **내 담당** | **관리자 일정 관리 화면 전체 · 달력 표시 · 중복 배정 검증**                |
 | 기술        | Java 17 · Spring Boot · MyBatis · MariaDB · Thymeleaf · FullCalendar       |
-| 원본 저장소 | [`ung-Jin/Schedule`](https://github.com/ung-Jin/Schedule) 의 fork          |
 | 작업일지    | [Notion](https://scratched-ceramic-15c.notion.site/AS-3d590bcc7b07806ea692f1d4b17e1024) |
 
 화면 하나를 받아 **화면 → JS → Controller → Service → Mapper → DB** 한 세로줄을 끝까지 맡았습니다.
@@ -44,7 +43,7 @@
 <tr><td nowrap><b>두 기준 날짜</b></td><td>접수는 <code>wishDate</code>(희망일), 배정은 <code>fixDate</code>(확정일)로 <b>기준이 다릅니다.</b> 이미 배정된 접수는 빼서 같은 건이 두 번 나오지 않게 했습니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L22"><code>admin_schedule.js:22</code></a></td></tr>
 <tr><td nowrap><b>하루에 몰릴 때</b></td><td>FullCalendar 기본 <code>+more</code> 를 끄고 <b>직접 접었습니다.</b> 기본 동작은 날짜를 옮겨 버려서 기사 대시보드와 흐름이 달라집니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L101"><code>admin_schedule.js:101</code></a></td></tr>
 <tr><td nowrap><b>시간 겹침 판별</b></td><td>구간 겹침을 <b>한 줄로</b> 적었습니다. 네 경우로 나눠 쓰면 경계에서 틀리기 쉽습니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L225"><code>admin_schedule.js:225</code></a></td></tr>
-<tr><td nowrap><b>기사 필터</b></td><td>서버를 다시 부르지 않고 <b>받아 둔 목록을 그 자리에서 다시 걸렀습니다.</b> 기사 5명에 10일짜리 과제라 서버 왕복이 더 손해였습니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L22"><code>admin_schedule.js:22</code></a></td></tr>
+<tr><td nowrap><b>기사 필터</b></td><td>기사를 바꿀 때 서버에 다시 묻지 않고 <b>화면에 이미 내려와 있는 목록을 거릅니다.</b> 목록이 작아 왕복할 이유가 없습니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L22"><code>admin_schedule.js:22</code></a></td></tr>
 <tr><td nowrap><b>배정과 상태 변경</b></td><td>일정 저장과 접수 상태 <code>ASSIGNED</code> 변경을 <b>한 요청에서 이어서</b> 처리했습니다. 둘을 떼어 두면 배정이 끝난 접수가 달력에 계속 남습니다</td><td nowrap><a href="src/main/java/com/green/Schedule/schedule/service/ScheduleService.java#L41"><code>ScheduleService.java:41</code></a></td></tr>
 <tr><td nowrap><b>조회 전용 resultMap</b></td><td>공용 resultMap 을 돌려쓰지 않고 <b>이 조회에서 실제로 SELECT 되는 열만</b> 매핑했습니다 (아래 문제 해결)</td><td nowrap><a href="src/main/resources/mapper/schedule-mapper.xml#L17"><code>schedule-mapper.xml:17</code></a></td></tr>
 </tbody>
@@ -57,9 +56,9 @@ return startTime < existingEnd && existingStart < endTime;
 
 ## 문제 해결
 
-**상태 변수 하나가 세 DTO 에 똑같이 들어갔습니다**
+**상태값 하나가 세 DTO 에 똑같이 들어갔습니다**
 
-`ScheduleDTO` · `EngineerDTO` · `RequestDTO` 세 클래스에는 각각 `status` 변수가 있습니다. 스케줄 목록을 조회했더니 **그 세 변수에 모두 스케줄 상태값 하나가 들어가 있었습니다.** 기사 상태(`WORK`)여야 할 자리에도, 접수 상태(`ASSIGNED`)여야 할 자리에도 스케줄 상태가 들어 있었습니다.
+`ScheduleDTO` · `EngineerDTO` · `RequestDTO` 세 클래스에는 각각 `status` 변수가 있습니다. 스케줄 목록을 조회했더니 **그 세 변수에 모두 스케줄 상태값 하나가 들어가 있었습니다.** 기사 상태값(`WORK`)이어야 할 자리에도, 접수 상태값(`ASSIGNED`)이어야 할 자리에도 스케줄 상태값이 들어 있었습니다.
 
 SQL 이 아니라 **resultMap 재사용**이 원인이었습니다.
 
@@ -82,12 +81,10 @@ LEFT JOIN REQUEST  R ON ...
 - 중복 배정 검증이 **화면에서만** 이뤄집니다. 같은 요청을 직접 보내면 막히지 않아, 서버에서도 한 번 더 확인해야 합니다.
 - 배정 저장과 접수 상태 변경이 **한 트랜잭션으로 묶여 있지 않습니다.** 뒤쪽이 실패하면 일정은 생겼는데 접수는 미배정으로 남습니다.
 - 기사 근무 시간(`WORK_START_TIME`·`WORK_END_TIME`)을 배정할 때 보지 않습니다.
-- 배정 취소·변경 화면이 없습니다. 10일 안에 접수 → 배정 → 보고 흐름을 먼저 세웠습니다.
+- 배정 취소·변경 화면이 없습니다. 접수 → 배정 → 보고 흐름을 먼저 세웠습니다.
 
 ## 배운 점
 
 1. **짧아지는 코드가 늘 좋은 건 아닙니다.** resultMap 을 돌려쓰면 줄은 줄지만, 열 이름이 겹치면 예외 없이 값만 틀립니다.
 2. **기준이 다른 데이터를 한 화면에 올릴 때는 기준부터 정합니다.** 접수는 희망일, 배정은 확정일이라는 걸 먼저 못 박고 나서야 달력이 정리됐습니다.
 3. **화면 검증은 서버 검증이 아닙니다.** 이 과제에서는 화면에서만 막았는데, 다음 과제부터는 같은 규칙을 서버에서도 확인했습니다.
-
-
