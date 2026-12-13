@@ -23,11 +23,11 @@
 
 | 기능 | 하는 일 | 파일 |
 | --- | --- | --- |
-| **일정&nbsp;캘린더** | 접수와 배정을 한 달력에 색으로 구분해 올립니다 | [`admin_schedule.js`](src/main/resources/static/js/pages/schedule/admin_schedule.js) |
-| **기사&nbsp;배정** | 접수·기사·날짜·시간을 받아 배정완료로 처리합니다 | [`ScheduleService.java`](src/main/java/com/green/Schedule/schedule/service/ScheduleService.java) |
-| **중복&nbsp;배정&nbsp;검증** | 같은 기사의 시간대가 겹치면 저장 전에 막습니다 | [`admin_schedule.js`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L214) |
-| **조회&nbsp;쿼리** | 스케줄·기사·접수를 한 번에 가져옵니다 | [`schedule-mapper.xml`](src/main/resources/mapper/schedule-mapper.xml) |
-| **화면&nbsp;틀·스타일** | 달력과 배정 폼의 배치, 상태 색 범례를 짰습니다 | [`admin_schedule.css`](src/main/resources/static/css/pages/schedule/admin_schedule.css) |
+| **일정&nbsp;캘린더** | 접수와 배정을 한 달력에 색으로 구분해 올립니다. | [`admin_schedule.js`](src/main/resources/static/js/pages/schedule/admin_schedule.js) |
+| **기사&nbsp;배정** | 접수·기사·날짜·시간을 받아 배정완료로 처리합니다. | [`ScheduleService.java`](src/main/java/com/green/Schedule/schedule/service/ScheduleService.java) |
+| **중복&nbsp;배정&nbsp;검증** | 같은 기사의 시간대가 겹치면 저장 전에 막습니다. | [`admin_schedule.js`](src/main/resources/static/js/pages/schedule/admin_schedule.js#L214) |
+| **조회&nbsp;쿼리** | 스케줄·기사·접수를 한 번에 가져옵니다. | [`schedule-mapper.xml`](src/main/resources/mapper/schedule-mapper.xml) |
+| **화면&nbsp;틀·스타일** | 달력과 배정 폼의 배치, 상태 색 범례를 짰습니다. | [`admin_schedule.css`](src/main/resources/static/css/pages/schedule/admin_schedule.css) |
 
 ## 프로젝트 화면
 
@@ -40,12 +40,12 @@
 <table>
 <thead><tr><th width="175">주제</th><th>판단</th><th width="150">코드</th></tr></thead>
 <tbody>
-<tr><td nowrap><b>두 기준 날짜</b></td><td>접수는 <code>wishDate</code>(희망일), 배정은 <code>fixDate</code>(확정일)로 <b>기준이 다릅니다.</b> 이미 배정된 접수는 빼서 같은 건이 두 번 나오지 않게 했습니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L22"><code>admin_schedule.js:22</code></a></td></tr>
-<tr><td nowrap><b>하루에 몰릴 때</b></td><td>FullCalendar 기본 <code>+more</code> 를 끄고 <b>직접 접었습니다.</b> 기본 동작은 날짜를 옮겨 버려서 기사 대시보드와 흐름이 달라집니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L101"><code>admin_schedule.js:101</code></a></td></tr>
-<tr><td nowrap><b>시간 겹침 판별</b></td><td>구간 겹침을 <b>한 줄로</b> 적었습니다. 네 경우로 나눠 쓰면 경계에서 틀리기 쉽습니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L225"><code>admin_schedule.js:225</code></a></td></tr>
-<tr><td nowrap><b>기사 필터</b></td><td>기사를 바꿀 때 서버에 다시 묻지 않고 <b>화면에 이미 내려와 있는 목록을 거릅니다.</b> 목록이 작아 왕복할 이유가 없습니다</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L22"><code>admin_schedule.js:22</code></a></td></tr>
-<tr><td nowrap><b>배정과 상태 변경</b></td><td>일정 저장과 접수 상태 <code>ASSIGNED</code> 변경을 <b>한 요청에서 이어서</b> 처리했습니다. 둘을 떼어 두면 배정이 끝난 접수가 달력에 계속 남습니다</td><td nowrap><a href="src/main/java/com/green/Schedule/schedule/service/ScheduleService.java#L41"><code>ScheduleService.java:41</code></a></td></tr>
-<tr><td nowrap><b>조회 전용 resultMap</b></td><td>공용 resultMap 을 돌려쓰지 않고 <b>이 조회에서 실제로 SELECT 되는 열만</b> 매핑했습니다 (아래 문제 해결)</td><td nowrap><a href="src/main/resources/mapper/schedule-mapper.xml#L17"><code>schedule-mapper.xml:17</code></a></td></tr>
+<tr><td nowrap><b>두 기준 날짜</b></td><td>접수는 <code>wishDate</code>(희망일), 배정은 <code>fixDate</code>(확정일)로 <b>기준이 다릅니다.</b> 이미 배정된 접수는 빼서 같은 건이 두 번 나오지 않게 했습니다.</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L22"><code>admin_schedule.js:22</code></a></td></tr>
+<tr><td nowrap><b>하루에 몰릴 때</b></td><td>FullCalendar 기본 <code>+more</code> 를 끄고 <b>직접 접었습니다.</b> 기본 동작은 날짜를 옮겨 버려서 기사 대시보드와 흐름이 달라집니다.</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L101"><code>admin_schedule.js:101</code></a></td></tr>
+<tr><td nowrap><b>시간 겹침 판별</b></td><td>구간 겹침을 <b>한 줄로</b> 적었습니다. 네 경우로 나눠 쓰면 경계에서 틀리기 쉽습니다.</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L225"><code>admin_schedule.js:225</code></a></td></tr>
+<tr><td nowrap><b>기사 필터</b></td><td>기사를 바꿀 때 서버에 다시 묻지 않고 <b>화면에 이미 내려와 있는 목록을 거릅니다.</b> 목록이 작아 왕복할 이유가 없습니다.</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L22"><code>admin_schedule.js:22</code></a></td></tr>
+<tr><td nowrap><b>배정과 상태 변경</b></td><td>일정 저장과 접수 상태 <code>ASSIGNED</code> 변경을 <b>한 요청에서 이어서</b> 처리했습니다. 둘을 떼어 두면 배정이 끝난 접수가 달력에 계속 남습니다.</td><td nowrap><a href="src/main/java/com/green/Schedule/schedule/service/ScheduleService.java#L41"><code>ScheduleService.java:41</code></a></td></tr>
+<tr><td nowrap><b>조회 전용 resultMap</b></td><td>공용 resultMap 을 돌려쓰지 않고 <b>이 조회에서 실제로 SELECT 되는 열만</b> 매핑했습니다 (아래 문제 해결).</td><td nowrap><a href="src/main/resources/mapper/schedule-mapper.xml#L17"><code>schedule-mapper.xml:17</code></a></td></tr>
 </tbody>
 </table>
 
