@@ -1,6 +1,6 @@
 # AIR LINK — 냉·난방기 A/S 기사 스케줄 관리 시스템
 
-> 고객 접수 → **관리자 배정** → 기사 보고 → 만족도로 이어지는 A/S 순환 구조에서, 관리자가 기사에게 일을 배정하는 화면
+> 고객 접수 → **관리자 배정** → 기사 보고 → 만족도로 이어지는 A/S 순환 구조에서, 관리자가 기사에게 일정을 배정하는 화면
 
 ![Java](https://img.shields.io/badge/Java_17-437291?style=flat-square&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white)
