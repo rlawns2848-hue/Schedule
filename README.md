@@ -16,6 +16,7 @@
 | **내 담당** | **관리자 일정 관리 화면 전체 · 달력 표시 · 중복 배정 검증**                |
 | 기술        | Java 17 · Spring Boot · MyBatis · MariaDB · Thymeleaf · FullCalendar       |
 | 작업일지    | [Notion](https://scratched-ceramic-15c.notion.site/AS-3d590bcc7b07806ea692f1d4b17e1024) |
+| 시연 영상   | [YouTube](https://youtu.be/9--MTZ3EFrc) |
 
 화면 하나를 받아 **화면 → JS → Controller → Service → Mapper → DB** 한 세로줄을 끝까지 맡았습니다.
 
@@ -31,9 +32,21 @@
 
 ## 프로젝트 화면
 
-<picture><img src="docs/admin-schedule.png" alt="관리자 일정 관리" width="900"></picture>
+<picture><img src="docs/demo-calendar.gif" alt="일정 달력과 +N 묶기" width="900"></picture>
 
-접수(희망일)와 배정(확정일)이 한 달력에 올라가고, 상태를 색으로 구분합니다. 하루에 일정이 몰리면 **`+N` 으로 접어** 칸이 넘치지 않게 했습니다.
+접수(희망일)와 배정(확정일)이 한 달력에 올라가고, 상태를 색으로 구분합니다.<br>
+하루에 여러 건이 몰려도 **기사가 아직 안 정해진 접수(빨강)는 하나도 숨기지 않습니다.** 배정이 급한 건이기 때문입니다.<br>
+이미 배정된 건만 하루 한 개까지 보이고, 나머지는 **`+N` 하나로 묶습니다.** 누르면 날짜를 옮기지 않고 그 자리에 목록으로 폅니다.
+
+오른쪽 위에서 **기사 한 명을 고르면 그 사람 일정만 남습니다.** 서버에 다시 묻지 않고 화면에 내려와 있는 목록을 거릅니다.
+
+<picture><img src="docs/demo-assign.gif" alt="기사 배정" width="900"></picture>
+
+접수 건과 기사, 날짜, 시간을 받아 배정합니다. 일정 저장과 접수 상태 변경을 한 요청에서 이어 처리합니다. 그래서 **희망일에 있던 빨간 접수가 사라지고, 관리자가 정한 확정일 자리에 파란 배정 일정이 올라옵니다.** 두 날짜가 다르면 달력에서도 자리가 옮겨 갑니다.
+
+<picture><img src="docs/demo-conflict.gif" alt="중복 배정 검증" width="900"></picture>
+
+같은 기사에게 이미 일정이 있는 시간을 고르면 **저장 전에 막습니다.** 어느 시간과 겹치는지 함께 알려 줍니다.
 
 ## 핵심 코드
 
@@ -41,7 +54,7 @@
 <thead><tr><th width="175">주제</th><th>판단</th><th width="150">코드</th></tr></thead>
 <tbody>
 <tr><td nowrap><b>두 기준 날짜</b></td><td>접수는 <code>wishDate</code>(희망일), 배정은 <code>fixDate</code>(확정일)로 <b>기준이 다릅니다.</b> 이미 배정된 접수는 빼서 같은 건이 두 번 나오지 않게 했습니다.</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L22"><code>admin_schedule.js:22</code></a></td></tr>
-<tr><td nowrap><b>하루에 몰릴 때</b></td><td>FullCalendar 기본 <code>+more</code> 를 끄고 <b>직접 접었습니다.</b> 기본 동작은 날짜를 옮겨 버려서 기사 대시보드와 흐름이 달라집니다.</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L101"><code>admin_schedule.js:101</code></a></td></tr>
+<tr><td nowrap><b>하루에 몰릴 때</b></td><td>FullCalendar 기본 <code>+more</code> 를 끄고 <b>직접 묶었습니다.</b> 미배정 접수(빨강)는 빼고 <b>배정된 건만</b> 묶습니다. 기본 동작은 개수도 상태를 가리지 않고, 누르면 날짜를 옮겨 버려서 기사 대시보드와 흐름이 달라집니다.</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L106"><code>admin_schedule.js:106</code></a></td></tr>
 <tr><td nowrap><b>시간 겹침 판별</b></td><td>구간 겹침을 <b>한 줄로</b> 적었습니다. 네 경우로 나눠 쓰면 경계에서 틀리기 쉽습니다.</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L225"><code>admin_schedule.js:225</code></a></td></tr>
 <tr><td nowrap><b>기사 필터</b></td><td>기사를 바꿀 때 서버에 다시 묻지 않고 <b>화면에 이미 내려와 있는 목록을 거릅니다.</b> 목록이 작아 왕복할 이유가 없습니다.</td><td nowrap><a href="src/main/resources/static/js/pages/schedule/admin_schedule.js#L22"><code>admin_schedule.js:22</code></a></td></tr>
 <tr><td nowrap><b>배정과 상태 변경</b></td><td>일정 저장과 접수 상태 <code>ASSIGNED</code> 변경을 <b>한 요청에서 이어서</b> 처리했습니다. 둘을 떼어 두면 배정이 끝난 접수가 달력에 계속 남습니다.</td><td nowrap><a href="src/main/java/com/green/Schedule/schedule/service/ScheduleService.java#L41"><code>ScheduleService.java:41</code></a></td></tr>
