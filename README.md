@@ -18,7 +18,7 @@
 | 작업일지    | [Notion](https://scratched-ceramic-15c.notion.site/AS-3d590bcc7b07806ea692f1d4b17e1024) |
 | 시연 영상   | [YouTube](https://youtu.be/9--MTZ3EFrc) |
 
-화면 하나를 받아 **화면 → JS → Controller → Service → Mapper → DB** 한 세로줄을 끝까지 맡았습니다.
+관리자 화면의 **화면 → JS → Controller → Service → Mapper → DB** 흐름을 맡았습니다.
 
 ## 내가 담당한 부분
 
