@@ -84,12 +84,15 @@ LEFT JOIN ENGINEER E ON ...
 LEFT JOIN REQUEST  R ON ...
 ```
 
-쿼리가 돌려주는 `STATUS` 열은 하나인데 `engineer` 와 `request` resultMap **모두** `STATUS` 를 매핑하고 있었습니다. `association` 으로 그대로 재사용하니 그 하나뿐인 열이 세 변수에 전부 들어갔습니다.
+쿼리가 돌려주는 `STATUS` 열은 하나인데 `engineer` 와 `request` resultMap **모두** `STATUS` 를 매핑하고 있었습니다. <br>
+`association` 으로 그대로 재사용하니 그 하나뿐인 열이 세 변수에 전부 들어갔습니다.
 
-열에 별칭을 더 붙이는 대신 **이 조회 전용 resultMap 을 따로** 만들었습니다. 실제로 SELECT 되는 열만 매핑하니 `STATUS` 가 애초에 들어갈 자리가 없습니다.
+열에 별칭을 더 붙이는 대신 **이 조회 전용 resultMap 을 따로** 만들었습니다. <br>
+실제로 SELECT 되는 열만 매핑하니 `STATUS` 가 애초에 들어갈 자리가 없습니다.
 → [`schedule-mapper.xml:17`](src/main/resources/mapper/schedule-mapper.xml#L17)
 
-**배운 점** — resultMap 을 돌려쓰면 코드는 짧아지지만, 열 이름이 겹치면 **예외도 안 나고 값만 틀립니다.** 그래서 SQL 만 한참 들여다봤습니다. 조회마다 필요한 열이 다르면 조회 전용 resultMap 을 따로 두는 쪽이 안전합니다.
+**배운 점** — resultMap 을 돌려쓰면 코드는 짧아지지만, 열 이름이 겹치면 **예외도 안 나고 값만 틀립니다.** <br>
+그래서 SQL 만 한참 들여다봤습니다. 조회마다 필요한 열이 다르면 조회 전용 resultMap 을 따로 두는 쪽이 안전합니다.
 
 ## 보완할 점
 
